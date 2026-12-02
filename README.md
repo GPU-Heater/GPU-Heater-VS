@@ -27,6 +27,18 @@ To connect the plugin to your backend:
 *   Visual Studio 2022 or higher.
 *   An active **GPU-Heater backend server** running at the configured API URL to process LLM requests.
 
+## Build
+
+Open a Developer Command Prompt for Visual Studio 2022 in this directory and run:
+
+```powershell
+msbuild .\GPU-Heater-VS.sln /restore /p:Configuration=Release
+```
+
+The build produces the extension assembly and, when the Visual Studio SDK build targets are installed, a VSIX package under the project's `bin\Release` output directory.
+
+To build from Visual Studio, open `GPU-Heater-VS.sln`, select **Release**, and choose **Build > Build Solution**.
+
 ## 📥 Installation
 
 * Download the latest **`GPU-Heater-VS.vsix`** package from the **Releases** page.

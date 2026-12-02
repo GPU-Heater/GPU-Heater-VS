@@ -26,7 +26,19 @@ namespace GPU_Heater_VS
         [Category("GPU-Heater Settings")]
         [DisplayName("Enable Auto-Complete")]
         [Description("Enable ghost text suggestions.")]
-        public bool AutoCompleteEnabled { get; set; } = true;
+        public bool AutoCompleteEnabled { get; set; } = false;
+
+        public override void LoadSettingsFromStorage()
+        {
+            base.LoadSettingsFromStorage();
+            HeaterPackage.SyncCachedOptions(this);
+        }
+
+        public override void SaveSettingsToStorage()
+        {
+            base.SaveSettingsToStorage();
+            HeaterPackage.SyncCachedOptions(this);
+        }
     }
 
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
@@ -51,11 +63,27 @@ namespace GPU_Heater_VS
         public const int cmdidInspectFolder = 0x0106;
 
         public static HeaterPackage Instance { get; private set; }
+        public static volatile string CachedApiBaseUrl = "http://127.0.0.1:2004";
+        public static volatile string CachedLanguage = "en";
+        public static volatile bool CachedAutoCompleteEnabled = false;
+
+        public static void SyncCachedOptions(HeaterOptions options)
+        {
+            if (options == null) return;
+            CachedApiBaseUrl = string.IsNullOrWhiteSpace(options.ApiBaseUrl)
+                ? "http://127.0.0.1:2004"
+                : options.ApiBaseUrl.Trim().TrimEnd('/');
+            CachedLanguage = string.IsNullOrWhiteSpace(options.Language) ? "en" : options.Language;
+            CachedAutoCompleteEnabled = options.AutoCompleteEnabled;
+        }
 
         protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
             Instance = this;
             await this.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+
+            var options = GetOptions();
+            SyncCachedOptions(options);
 
             var commandService = await GetServiceAsync(typeof(IMenuCommandService)) as OleMenuCommandService;
             if (commandService != null)
@@ -135,6 +163,7 @@ namespace GPU_Heater_VS
 
         public HeaterOptions GetOptions()
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
             return (HeaterOptions)GetDialogPage(typeof(HeaterOptions));
         }
     }
