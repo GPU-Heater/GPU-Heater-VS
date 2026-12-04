@@ -1,6 +1,6 @@
 # GPU-Heater Coder
 
-GPU-Heater Code Assistant & Architect for VSCode.
+GPU-Heater Code Assistant & Architect for Visual Studio.
 
 ## 🚀 Features
 
@@ -27,7 +27,7 @@ To connect the plugin to your backend:
 *   Visual Studio 2022 or higher.
 *   An active **GPU-Heater backend server** running at the configured API URL to process LLM requests.
 
-## Build
+## 🛠️ Build
 
 Open a Developer Command Prompt for Visual Studio 2022 in this directory and run:
 
